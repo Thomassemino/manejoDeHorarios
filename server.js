@@ -20,7 +20,7 @@ app.use("/api", appRoutes);
 // Manejo de rutas no encontradas
 app.use((_, res) => {
     res.status(404).send({
-        message: 'Not found!'
+        message: 'loco te estas metiendo donde no debes'
     });
 });
 

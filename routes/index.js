@@ -1,8 +1,12 @@
 const { Router: expressRouter } = require("express");
 const router = expressRouter();
 
-// auth routes
-const userRoutes = require("./userRoutes");
-router.use("/user", userRoutes);
+const empleadoRoutes = require("./empleadoRoutes");
+router.use("/empleado", empleadoRoutes);
+
+
+const productoRoutes = require("./productoRoutes");
+router.use("/producto", productoRoutes);
 
 module.exports = router;
+
