@@ -1,13 +1,17 @@
 const mongoose = require("mongoose");
-const mongoAtlasUri = `mongodb://localhost:27017/jimmmydev`;
+const defaultUri = "mongodb://localhost:27017/jimmmydev";
+const mongoAtlasUri = process.env.MONGO_URI || defaultUri;
 
 async function mongooseConnection() {
     try {
-        // Connect to the MongoDB cluster
+        console.log("Trying Mongo connection with URI:", mongoAtlasUri);
         await mongoose.connect(mongoAtlasUri, {
-            useNewUrlParser: true,
-            useUnifiedTopology: true
+            autoIndex: true,
+            connectTimeoutMS: 30000,
+            serverSelectionTimeoutMS: 30000,
+            maxPoolSize: 200
         });
+
         console.log("Mongoose is connected");
 
         const dbConnection = mongoose.connection;
@@ -16,7 +20,6 @@ async function mongooseConnection() {
         dbConnection.once("open", () => console.log("Connected to DB!"));
     } catch (e) {
         console.error("Could not connect to MongoDB:", e);
-        process.exit(1); // Exit the process with a failure code
     }
 }
 

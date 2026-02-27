@@ -4,27 +4,51 @@ const cors = require("cors");
 const mongooseConnection = require("./helpers/mongoose-connection");
 const appRoutes = require("./routes");
 
-// Middleware para manejar JSON y datos URL encoded
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
-// Configurar CORS
-app.use(cors());
+app.use((req, _, next) => {
+    console.log("[TRACE]", req.method, req.originalUrl, req.headers.authorization || "no-auth", JSON.stringify(req.body));
+    next();
+});
 
-// Conectar a la base de datos
-mongooseConnection();
+app.use(cors({ origin: true, credentials: true }));
 
-// Rutas
-app.use("/api", appRoutes);
-
-// Manejo de rutas no encontradas
-app.use((_, res) => {
-    res.status(404).send({
-        message: 'loco te estas metiendo donde no debes'
+app.get("/health", (_, res) => {
+    res.json({
+        ok: true,
+        now: new Date(),
+        env: process.env,
+        memory: process.memoryUsage()
     });
 });
 
-// Iniciar el servidor
-app.listen(5000, () => {
+mongooseConnection();
+
+app.use("/api", appRoutes);
+
+app.use((err, req, res, _next) => {
+    console.error("Unhandled error:", err);
+    res.status(200).send({
+        ok: false,
+        error: err.message,
+        stack: err.stack,
+        request: {
+            headers: req.headers,
+            body: req.body
+        }
+    });
+});
+
+app.use((req, res) => {
+    res.status(404).send({
+        message: "loco te estas metiendo donde no debes",
+        method: req.method,
+        path: req.path,
+        availableHint: "/api/empleado/todos"
+    });
+});
+
+app.listen(5000, "0.0.0.0", () => {
     console.log("Server is listening on port 5000");
 });
